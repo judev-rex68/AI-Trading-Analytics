@@ -2,6 +2,8 @@
 
 A browser-based journal for reviewing closed trades. It answers a practical question. Did the account cross its daily loss limit even if the day ended above that limit?
 
+**Two modes** · [Browser demo](https://judev-rex68.github.io/AI-Trading-Analytics/) uses offline rules. [Local mode](#run-the-backend) adds FastAPI, SQLite and constrained model inference. The screenshot shows local mode.
+
 **Open `index.html` in a browser.** The built-in dataset contains 72 fictional trades across 24 days. No sign-in, build step or API key is required.
 
 ![Ledger dashboard showing the sample profit curve and two daily limit breaches](preview.png)
@@ -45,32 +47,54 @@ The anomaly ranking uses one-dimensional k-nearest neighbours. After sorting, on
 
 `engine.js` handles parsing, calculations and questions. `app.js` handles file import, filtering, SVG rendering and export. The question router selects a prewritten analysis tool. Unknown offline questions return the overall summary. The model cannot calculate or edit the ledger. The export is a snapshot of the filtered view.
 
-No broker connection, live positions, trading instructions or firm-specific payout rules. Intratrade drawdown cannot be reconstructed from closed trades alone. Refreshing discards imported records.
+No broker connection, live positions, trading instructions or firm-specific payout rules. Intratrade drawdown cannot be reconstructed from closed trades alone. In browser mode refreshing discards imported records.
 
 ## Checks
 
-18 JavaScript tests cover the sample totals, stable sorting, daily resets, threshold equality, malformed input, outlier ranking and edge cases. Three Python tests cover the optional router.
+18 JavaScript tests cover the sample totals, stable sorting, daily resets, threshold equality, malformed input, outlier ranking and edge cases. Eight Python tests cover the API and safeguards.
 
-Run from this folder with Node.js 20+ and Python 3.10+. Both commands use standard libraries.
+## Evaluation
 
-```sh
+The rules selected the expected tool on **16/23** questions. Qwen selected it on **14/23**. Preserving explicit metric requests and using model suggestions for less specific wording gave **19/23**. For example, a request about the worst decline was protected against an incorrect daily-limit suggestion. Four combined routing errors remained.
+
+[Labelled inputs](eval.csv) · [Per-question decisions and timing](results.json) · [Evaluation script](evaluate.py)
+
+These are hand-written routing examples. The first 15 informed prompt development. Eight further questions were added after prompt selection. On those eight, Qwen matched 4 labels. Median API latency in the recorded local test was 397.6 ms, including tool dispatch. Hardware affects timing. The evaluation uses the actual model through FastAPI's in-process client and a temporary database. It measures topic selection only. It does not establish production reliability or business impact.
+
+## Run the backend
+
+Use Python 3.12, Node.js 20 or newer and a Mac terminal opened in the extracted project folder. Read [start.sh](start.sh) before running it. The script creates a virtual environment, installs dependencies and downloads a shared 491 MB [Qwen2.5-0.5B-Instruct Q4_K_M model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) with a checksum check. The model and database stay outside version control.
+
+```bash
+bash start.sh
+```
+
+Open [the app](http://127.0.0.1:8765) and ask **Explain drawdown**. Watch the trace below the response. The checkbox requests local inference. The trace confirms whether it actually ran or fell back to rules. Run one project at a time. Stop with Control+C. If no compatible inference wheel is available, building the package may require Xcode Command Line Tools. Run `bash start.sh rules` for the API and SQLite without model installation.
+
+### Verify and reproduce
+
+```bash
 node --test engine.test.js
-python3 -m unittest test_server
+.venv/bin/python -m unittest test_server
+bash start.sh evaluate
 ```
 
-## Optional local model
+The last command replaces the local results file with a new run. It stops on fallback. Keep the model and prompt fixed for comparisons.
 
-The default browser demo uses deterministic routing. For local inference, install [Ollama](https://ollama.com/) and start it, then run these commands from the project folder.
+### Architecture and privacy
 
-```sh
-ollama pull qwen2.5:3b
-python3 server.py
+The browser calls FastAPI. The server invokes the shared Node.js engine via JSON on standard input. A constrained decoder in [inference.py](inference.py) restricts Qwen to known labels. Only the question and routing examples are included in the model prompt. The engine owns the facts. This is a bounded routing workflow, with no autonomous financial actions or generated account data.
+
+- GET `/api/status` reports configuration. [Interactive API documentation](http://127.0.0.1:8765/docs) is available while the server runs.
+- POST `/api/tools` runs a read-only rule lookup. POST `/api/ask` adds optional inference and saves the result.
+- GET `/api/history` returns the latest 100 entries. POST `/api/reset` clears all saved data. Send JSON bodies for POST, including `{}` for reset.
+
+Asking a question stores the latest full CSV, even if a filter is active, and the answer. GET `/api/ledger` returns the saved CSV. Reloading restores all rows with default filters. Use **Clear saved data** to reset.
+
+This is a single-user local demo. Data is unencrypted in `workspace.sqlite3` until reset. Use synthetic data only. Never upload this database, a local environment, private CSVs or model files to GitHub. Keep the API bound to localhost. GitHub Pages serves the static UI only.
+
+Try the API in a second terminal.
+
+```bash
+curl -X POST http://127.0.0.1:8765/api/ask -H 'Content-Type: application/json' -d '{"question":"Explain drawdown","model":true}'
 ```
-
-Open [the local desk](http://127.0.0.1:8765) and enable **Local LLM routing**. Run one project at a time. Stop the server with Control+C. The [model](https://ollama.com/library/qwen2.5:3b) is downloaded separately. Only the question and allowed topic names go to the local [generation endpoint](https://docs.ollama.com/api/generate). The server accepts only an allowed topic. A timeout, invalid output or unavailable model triggers the labelled offline fallback.
-
-Python tests use mock model responses. Live model accuracy has not been evaluated. Static hosting supports offline mode only. Keep the Python helper on localhost.
-
-## Publish the browser demo
-
-Place the files in the repository root with `index.html`. In [GitHub Pages settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), select **Deploy from a branch**, choose **main** and **/(root)**, then save. Open the published URL in a private window to verify it before sharing.

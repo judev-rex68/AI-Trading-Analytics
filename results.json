@@ -1,0 +1,218 @@
+{
+  "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+  "questions": 23,
+  "rules_correct": 16,
+  "validation_first_15": 10,
+  "extra_last_8": 4,
+  "llm_correct": 14,
+  "median_ms": 397.6,
+  "cases": [
+    {
+      "question": "Explain drawdown",
+      "expected": "drawdown",
+      "baseline": "drawdown",
+      "model": "drawdown",
+      "executed": "drawdown",
+      "ms": 1324.9,
+      "handoff": null
+    },
+    {
+      "question": "What was the worst decline from the high?",
+      "expected": "drawdown",
+      "baseline": "drawdown",
+      "model": "daily_limit",
+      "executed": "drawdown",
+      "ms": 365.5,
+      "handoff": null
+    },
+    {
+      "question": "How much did the account fall from its peak?",
+      "expected": "drawdown",
+      "baseline": "drawdown",
+      "model": "drawdown",
+      "executed": "drawdown",
+      "ms": 397.6,
+      "handoff": null
+    },
+    {
+      "question": "Which days hit the daily limit?",
+      "expected": "daily_limit",
+      "baseline": "daily_limit",
+      "model": "daily_limit",
+      "executed": "daily_limit",
+      "ms": 378.0,
+      "handoff": null
+    },
+    {
+      "question": "Any loss limit breaches?",
+      "expected": "daily_limit",
+      "baseline": "daily_limit",
+      "model": "consistency",
+      "executed": "daily_limit",
+      "ms": 438.2,
+      "handoff": null
+    },
+    {
+      "question": "Give a symbol breakdown",
+      "expected": "symbol_breakdown",
+      "baseline": "symbol_breakdown",
+      "model": "symbol_breakdown",
+      "executed": "symbol_breakdown",
+      "ms": 384.2,
+      "handoff": null
+    },
+    {
+      "question": "Compare results across instruments",
+      "expected": "symbol_breakdown",
+      "baseline": "symbol_breakdown",
+      "model": "summary",
+      "executed": "symbol_breakdown",
+      "ms": 2632.3,
+      "handoff": null
+    },
+    {
+      "question": "Tell me my profit factor",
+      "expected": "profit_factor",
+      "baseline": "profit_factor",
+      "model": "profit_factor",
+      "executed": "profit_factor",
+      "ms": 7948.7,
+      "handoff": null
+    },
+    {
+      "question": "What is the ratio of gross gains to gross losses?",
+      "expected": "profit_factor",
+      "baseline": "profit_factor",
+      "model": "profit_factor",
+      "executed": "profit_factor",
+      "ms": 450.2,
+      "handoff": null
+    },
+    {
+      "question": "Show unusual days",
+      "expected": "unusual_days",
+      "baseline": "unusual_days",
+      "model": "unusual_days",
+      "executed": "unusual_days",
+      "ms": 7498.6,
+      "handoff": null
+    },
+    {
+      "question": "Were any dates outliers?",
+      "expected": "unusual_days",
+      "baseline": "unusual_days",
+      "model": "unusual_days",
+      "executed": "unusual_days",
+      "ms": 370.0,
+      "handoff": null
+    },
+    {
+      "question": "How consistent were returns?",
+      "expected": "consistency",
+      "baseline": "consistency",
+      "model": "consistency",
+      "executed": "consistency",
+      "ms": 384.8,
+      "handoff": null
+    },
+    {
+      "question": "Best day concentration",
+      "expected": "consistency",
+      "baseline": "consistency",
+      "model": "consistency",
+      "executed": "consistency",
+      "ms": 1037.8,
+      "handoff": null
+    },
+    {
+      "question": "Summarize my results",
+      "expected": "summary",
+      "baseline": "summary",
+      "model": "consistency",
+      "executed": "summary",
+      "ms": 8632.7,
+      "handoff": null
+    },
+    {
+      "question": "What was the win rate?",
+      "expected": "summary",
+      "baseline": "summary",
+      "model": "profit_factor",
+      "executed": "summary",
+      "ms": 1336.3,
+      "handoff": null
+    },
+    {
+      "question": "How far underwater did the account go?",
+      "expected": "drawdown",
+      "baseline": "summary",
+      "model": "consistency",
+      "executed": "consistency",
+      "ms": 364.0,
+      "handoff": null
+    },
+    {
+      "question": "What was the largest fall from a previous high?",
+      "expected": "drawdown",
+      "baseline": "summary",
+      "model": "drawdown",
+      "executed": "drawdown",
+      "ms": 617.0,
+      "handoff": null
+    },
+    {
+      "question": "Did I cross the daily loss cap?",
+      "expected": "daily_limit",
+      "baseline": "summary",
+      "model": "drawdown",
+      "executed": "drawdown",
+      "ms": 338.8,
+      "handoff": null
+    },
+    {
+      "question": "Can you group my trades by ticker?",
+      "expected": "symbol_breakdown",
+      "baseline": "summary",
+      "model": "symbol_breakdown",
+      "executed": "symbol_breakdown",
+      "ms": 395.3,
+      "handoff": null
+    },
+    {
+      "question": "Which days stood out from the rest?",
+      "expected": "unusual_days",
+      "baseline": "summary",
+      "model": "drawdown",
+      "executed": "drawdown",
+      "ms": 294.9,
+      "handoff": null
+    },
+    {
+      "question": "How much did the strongest session contribute?",
+      "expected": "consistency",
+      "baseline": "summary",
+      "model": "consistency",
+      "executed": "consistency",
+      "ms": 314.7,
+      "handoff": null
+    },
+    {
+      "question": "Compare total winning money to losing money",
+      "expected": "profit_factor",
+      "baseline": "summary",
+      "model": "summary",
+      "executed": "summary",
+      "ms": 415.2,
+      "handoff": null
+    },
+    {
+      "question": "Give me an overview",
+      "expected": "summary",
+      "baseline": "summary",
+      "model": "summary",
+      "executed": "summary",
+      "ms": 278.6,
+      "handoff": null
+    }
+  ]
+}

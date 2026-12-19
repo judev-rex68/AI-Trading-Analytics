@@ -74,6 +74,7 @@ date,symbol,pnl
 2026-06-04,EURUSD,175
 `;
 const $ = (id) => document.getElementById(id);
+let loadedCSV;
 let records,
   stats,
   revision = 0;
@@ -149,6 +150,7 @@ function render() {
 }
 function load(csv, name) {
   records = parseTrades(csv);
+  loadedCSV = csv;
   $("error").textContent = "";
   $("source").textContent = name + " · " + records.length + " closed trades";
   $("filter").replaceChildren(
@@ -195,11 +197,52 @@ form.onsubmit = async (e) => {
   const q = form.elements[0].value,
     id = ++revision;
   $("trace").textContent = "Routing…";
-  const [tool, mode] = await route(q, topics, intent(q));
-  if (id !== revision) return;
-  $("answer").textContent = explain(tool, stats);
-  $("trace").textContent =
-    mode + " → " + tool + " → " + (stats.curve.length - 1) + " closed trades";
+  try {
+    const result = localAPI
+      ? await api("ask", {
+          question: q,
+          model: model.checked,
+          csv: loadedCSV,
+          symbol: $("filter").value,
+          limit: Number($("limit").value),
+        })
+      : null;
+    if (id !== revision) return;
+    const tool = result?.tool || intent(q);
+    $("answer").textContent = result?.reply || explain(tool, stats);
+    $("trace").textContent =
+      (result?.mode || "Offline") +
+      " → " +
+      tool +
+      " → " +
+      (stats.curve.length - 1) +
+      " closed trades" +
+      (result ? " · " + result.ms + " ms" : "");
+    if (result) showHistory(await api("history"));
+  } catch (err) {
+    failed(err);
+    $("trace").textContent = "Unable to save this question.";
+  }
+};
+function showHistory(rows) {
+  $("saved").hidden = false;
+  $("entries").replaceChildren();
+  for (const row of rows) {
+    const box = document.createElement("details");
+    const title = document.createElement("summary");
+    title.textContent = row.created + " UTC · " + row.question;
+    box.append(title, document.createTextNode(row.result.reply));
+    $("entries").append(box);
+  }
+}
+$("clear").onclick = async () => {
+  if (!confirm("Clear the saved ledger and all saved questions?")) return;
+  try {
+    await api("reset", {});
+    location.reload();
+  } catch (err) {
+    failed(err);
+  }
 };
 document.querySelectorAll(".chips button").forEach(
   (b) =>
@@ -209,3 +252,13 @@ document.querySelectorAll(".chips button").forEach(
     }),
 );
 $("reset").click();
+
+if (localAPI) {
+  connect()
+    .then(async (rows) => {
+      const data = await api("ledger");
+      if (data.csv) load(data.csv, "Saved ledger");
+      showHistory(rows);
+    })
+    .catch(failed);
+}

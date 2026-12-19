@@ -170,4 +170,12 @@ function explain(topic, a) {
   }
 }
 if (typeof module !== "undefined")
-  module.exports = { parseTrades, analyze, intent, explain, usd, unusualDays };
+  module.exports = {
+    parseTrades,
+    analyze,
+    intent,
+    explain,
+    usd,
+    unusualDays,
+    topics,
+  };

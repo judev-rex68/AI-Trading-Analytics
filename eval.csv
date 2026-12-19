@@ -1,0 +1,24 @@
+question,expected
+Explain drawdown,drawdown
+What was the worst decline from the high?,drawdown
+How much did the account fall from its peak?,drawdown
+Which days hit the daily limit?,daily_limit
+Any loss limit breaches?,daily_limit
+Give a symbol breakdown,symbol_breakdown
+Compare results across instruments,symbol_breakdown
+Tell me my profit factor,profit_factor
+What is the ratio of gross gains to gross losses?,profit_factor
+Show unusual days,unusual_days
+Were any dates outliers?,unusual_days
+How consistent were returns?,consistency
+Best day concentration,consistency
+Summarize my results,summary
+What was the win rate?,summary
+How far underwater did the account go?,drawdown
+What was the largest fall from a previous high?,drawdown
+Did I cross the daily loss cap?,daily_limit
+Can you group my trades by ticker?,symbol_breakdown
+Which days stood out from the rest?,unusual_days
+How much did the strongest session contribute?,consistency
+Compare total winning money to losing money,profit_factor
+Give me an overview,summary
